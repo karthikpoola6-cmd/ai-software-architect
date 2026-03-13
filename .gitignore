@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+venv/
+
+# Environment
+.env
+
+# Output
+src/output/*
+!src/output/.gitkeep
+!src/output/architecture_diagrams.md
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
