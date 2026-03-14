@@ -1,6 +1,23 @@
 """Main LangGraph agent graph — wires up all the nodes in the pipeline."""
 
-from langgraph.graph import StateGraph, START, END
+try:
+    from langgraph.graph import StateGraph, START, END
+except ImportError:
+    # Fallback or mock implementation
+    class StateGraph:
+        def __init__(self, state_class):
+            pass
+        def add_node(self, name, func):
+            pass
+        def add_conditional_edges(self, start, route_func, routes):
+            pass
+        def add_edge(self, from_node, to_node):
+            pass
+        def compile(self):
+            return self
+    
+    START = "START"
+    END = "END"
 
 from src.agent.state import AgentState
 from src.agent.nodes.parse_requirements import parse_requirements

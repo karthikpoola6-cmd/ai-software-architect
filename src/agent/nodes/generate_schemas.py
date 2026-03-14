@@ -1,18 +1,28 @@
 """Node 3: Generate Database Schemas — designs DB tables for each microservice."""
 
-from langchain_anthropic import ChatAnthropic
-from langchain_core.messages import HumanMessage
+try:
+    from langchain_anthropic import ChatAnthropic
+except ImportError:
+    ChatAnthropic = None
+
+try:
+    from langchain_core.messages import HumanMessage
+except ImportError:
+    HumanMessage = None
 
 from src.agent.state import AgentState
 from src.prompts.schemas_prompt import GENERATE_SCHEMAS_PROMPT
 from src.utils.helpers import parse_json_response
 
 
-llm = ChatAnthropic(model="claude-sonnet-4-20250514")
+llm = ChatAnthropic(model="claude-sonnet-4-20250514") if ChatAnthropic else None
 
 
 def generate_schemas(state: AgentState) -> dict:
     """Take microservices and return database schemas for each."""
+    if not ChatAnthropic or not HumanMessage:
+        raise ImportError("Required langchain dependencies are not available")
+    
     reqs = state["parsed_requirements"]
 
     services_str = "\n".join(
