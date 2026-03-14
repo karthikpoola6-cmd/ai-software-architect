@@ -12,11 +12,8 @@ load_dotenv()
 from src.agent.graph import app
 
 
-def display_results(result):
-    """Display the full architecture output."""
-    reqs = result["parsed_requirements"]
-
-    # Requirements
+def display_requirements(reqs):
+    """Display parsed requirements section."""
     print("\n1. PARSED REQUIREMENTS")
     print("-" * 40)
     print(f"  App: {reqs['app_name']}")
@@ -26,33 +23,39 @@ def display_results(result):
     for f in reqs["core_features"]:
         print(f"    - {f['name']}")
 
-    # Microservices
+
+def display_microservices(microservices):
+    """Display microservices section."""
     print("\n2. MICROSERVICES")
     print("-" * 40)
-    for svc in result["microservices"]:
+    for svc in microservices:
         print(f"  [{svc['name']}] — {svc['description']}")
         for ep in svc["endpoints"]:
             print(f"    {ep['method']:6s} {ep['path']}")
 
-    # DB Schemas
+
+def display_database_schemas(database_schemas):
+    """Display database schemas section."""
     print("\n3. DATABASE SCHEMAS")
     print("-" * 40)
-    for schema in result["database_schemas"]:
+    for schema in database_schemas:
         tables = ", ".join(t["name"] for t in schema["tables"])
         print(f"  [{schema['service_name']}] — {tables}")
 
-    # API Contracts
+
+def display_api_contracts(api_contracts):
+    """Display API contracts section."""
     print("\n4. API CONTRACTS")
     print("-" * 40)
-    for service_name, spec in result["api_contracts"].items():
+    for service_name, spec in api_contracts.items():
         print(f"  [{service_name}]")
         for path, methods in spec.get("paths", {}).items():
             for method, details in methods.items():
                 print(f"    {method.upper():6s} {path} — {details.get('summary', '')}")
 
-    # Diagrams
-    print("\n5. ARCHITECTURE DIAGRAMS")
-    print("-" * 40)
+
+def save_diagrams(reqs, diagrams):
+    """Save architecture diagrams to file."""
     output_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "src", "output")
     os.makedirs(output_dir, exist_ok=True)
 
@@ -62,7 +65,6 @@ def display_results(result):
         "entity_relationship": "Entity Relationship Diagram",
     }
 
-    diagrams = result["architecture_diagrams"]
     md_content = f"# {reqs['app_name']} — Architecture Diagrams\n\n"
 
     for key, label in diagram_labels.items():
@@ -71,15 +73,35 @@ def display_results(result):
         md_content += f"## {label}\n\n```mermaid\n{diagram_code}\n```\n\n"
 
     diagrams_path = os.path.join(output_dir, "architecture_diagrams.md")
-    with open(diagrams_path, "w") as f:
+    with open(diagrams_path, "w", encoding="utf-8") as f:
         f.write(md_content)
-    print(f"\n  Diagrams saved to: src/output/architecture_diagrams.md")
+    print("\n  Diagrams saved to: src/output/architecture_diagrams.md")
 
-    # Save full output as JSON
+
+def save_json_output(result):
+    """Save full output as JSON."""
+    output_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "src", "output")
     json_path = os.path.join(output_dir, "architecture_output.json")
-    with open(json_path, "w") as f:
+    with open(json_path, "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2)
-    print(f"  Full output saved to: src/output/architecture_output.json")
+    print("  Full output saved to: src/output/architecture_output.json")
+
+
+def display_results(result):
+    """Display the full architecture output."""
+    reqs = result["parsed_requirements"]
+    
+    display_requirements(reqs)
+    display_microservices(result["microservices"])
+    display_database_schemas(result["database_schemas"])
+    display_api_contracts(result["api_contracts"])
+    
+    # Diagrams
+    print("\n5. ARCHITECTURE DIAGRAMS")
+    print("-" * 40)
+    
+    save_diagrams(reqs, result["architecture_diagrams"])
+    save_json_output(result)
 
 
 def main():
